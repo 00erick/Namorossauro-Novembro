@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Feliz Namorossauro 🎁</title>
+  <style>
+    :root{ --bg:#ffe9f0; --box:#d94b6a; --ribbon:#ffd6e0; --shadow:rgba(0,0,0,0.15); --spark:#fff4f6 }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at center,var(--bg),#fff);font-family:'Poppins',sans-serif;overflow:hidden}
+
+    .stage{width:min(900px,95vw);aspect-ratio:11/7;display:grid;place-items:center;position:relative;transition:opacity 1s ease}
+
+    .gift{width:360px;height:300px;position:relative;perspective:1000px;cursor:pointer;transition:transform .4s ease}
+    .gift:hover{transform:scale(1.03)}
+
+    .base{width:100%;height:70%;background:linear-gradient(180deg,var(--box),#b53a53);border-radius:14px;position:absolute;bottom:0;left:0;box-shadow:0 25px 40px var(--shadow);display:flex;align-items:center;justify-content:center}
+
+    .ribbon-vert{position:absolute;left:50%;transform:translateX(-50%);width:46px;height:100%;background:linear-gradient(180deg,var(--ribbon),#ffd0d6);border-radius:8px}
+
+    .lid-wrap{position:absolute;left:0;top:0;width:100%;height:52%;transform-style:preserve-3d;transform-origin:50% 100%;transition:transform 1s cubic-bezier(.2,.9,.2,1)}
+    .lid{width:100%;height:100%;background:linear-gradient(180deg,#ff6b8a,#d94b6a);border-radius:14px 14px 0 0;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -8px 18px rgba(0,0,0,0.1)}
+    .ribbon-hor{position:absolute;top:50%;left:0;transform:translateY(-50%);width:100%;height:32px;background:linear-gradient(90deg,var(--ribbon),#ffd0d6);border-radius:8px}
+    .bow{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:94px;height:68px}
+    .bow .part{position:absolute;width:46%;height:100%;background:linear-gradient(180deg,#fff6f7,#ffd6e0);border-radius:50%}
+    .bow .part.left{left:0;transform-origin:right center;transform:rotate(-25deg)}
+    .bow .part.right{right:0;transform-origin:left center;transform:rotate(25deg)}
+    .bow .knot{position:absolute;left:50%;top:40%;transform:translate(-50%,-40%);width:34px;height:34px;background:#ffd6e0;border-radius:50%;box-shadow:inset -3px -4px rgba(0,0,0,0.08)}
+
+    .gift.open .lid-wrap{transform:rotateX(80deg) translateY(-8px)}
+
+    .surprise{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+    .message{font-weight:800;font-size:34px;letter-spacing:2px;transform:scale(0);opacity:0;transition:transform .6s cubic-bezier(.2,.9,.2,1) .45s,opacity .4s .45s;color:#3b0d2a;text-shadow:0 6px 20px rgba(217,75,106,0.25)}
+    .gift.open .message{transform:scale(1);opacity:1}
+    .dino{font-size:54px;margin-right:10px}
+
+    .confetti{position:absolute;inset:auto 0 18% 0;height:60%;pointer-events:none}
+    .confetti i{position:absolute;width:10px;height:14px;border-radius:2px;opacity:0;transform:translateY(0) rotate(0);animation:confetti 1800ms linear both}
+    @keyframes confetti{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(340px) rotate(720deg)}}
+
+    .sparkle{position:absolute;width:6px;height:6px;background:var(--spark);border-radius:50%;box-shadow:0 0 10px var(--spark);opacity:0;animation:spark 2s ease-in-out infinite}
+    @keyframes spark{0%,100%{transform:scale(0);opacity:0}50%{transform:scale(1.4);opacity:1}}
+
+    #loveMessage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:90px;font-weight:900;color:#d94b6a;text-shadow:0 10px 40px rgba(0,0,0,0.25);opacity:0;transition:opacity 1s ease;pointer-events:none;z-index:20}
+    #loveMessage.show{opacity:1;}
+
+    @media (max-width:520px){.gift{width:280px;height:220px}.message{font-size:24px}.dino{font-size:38px}#loveMessage{font-size:60px}}
+  </style>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <div class="gift" id="gift">
+      <div class="lid-wrap">
+        <div class="lid">
+          <div class="ribbon-hor"></div>
+          <div class="bow" aria-hidden>
+            <div class="part left"></div>
+            <div class="part right"></div>
+            <div class="knot"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="base">
+        <div class="ribbon-vert" aria-hidden></div>
+      </div>
+
+      <div class="surprise">
+        <div class="message" id="message" aria-live="polite">
+          <span class="dino">🦖</span>
+          <span>FELIZ NAMOROSSAURO</span>
+        </div>
+      </div>
+
+      <div class="confetti" id="confetti" aria-hidden></div>
+    </div>
+  </main>
+
+  <div id="loveMessage">EU TE AMO ❤️</div>
+
+  <script>
+    const gift = document.getElementById('gift');
+    const confettiWrap = document.getElementById('confetti');
+    const stage = document.getElementById('stage');
+    const loveMessage = document.getElementById('loveMessage');
+
+    function makeConfetti(){
+      confettiWrap.innerHTML = '';
+      const colors = ['#ffd6e0','#ffd27a','#c6f7e2','#ffd0d6','#ffb6c1','#bfe1ff'];
+      for(let i=0;i<40;i++){
+        const el = document.createElement('i');
+        el.style.left = Math.random()*100 + '%';
+        el.style.background = colors[Math.floor(Math.random()*colors.length)];
+        el.style.animationDelay = (Math.random()*300) + 'ms';
+        el.style.transform = `translateY(0) rotate(${Math.random()*360}deg)`;
+        el.style.width = (8 + Math.random()*10) + 'px';
+        el.style.height = (10 + Math.random()*18) + 'px';
+        el.style.borderRadius = Math.random()>0.6? '50%':'2px';
+        confettiWrap.appendChild(el);
+      }
+    }
+
+    function makeSparkles(){
+      for(let i=0;i<10;i++){
+        const sp = document.createElement('div');
+        sp.className='sparkle';
+        sp.style.top = Math.random()*100+'%';
+        sp.style.left = Math.random()*100+'%';
+        sp.style.animationDelay = (Math.random()*2)+'s';
+        document.body.appendChild(sp);
+      }
+    }
+
+    function openGift(){
+      gift.classList.add('open');
+      makeConfetti();
+      makeSparkles();
+      setTimeout(()=>{
+        stage.style.opacity = 0;
+        setTimeout(()=>{
+          stage.style.display = 'none';
+          loveMessage.classList.add('show');
+        },1000);
+      },5000);
+    }
+
+    function closeGift(){
+      gift.classList.remove('open');
+      confettiWrap.innerHTML = '';
+      document.querySelectorAll('.sparkle').forEach(s=>s.remove());
+      loveMessage.classList.remove('show');
+      stage.style.display = 'grid';
+      stage.style.opacity = 1;
+    }
+
+    let opened = false;
+    gift.addEventListener('click', ()=>{
+      if(opened){closeGift(); opened=false;} else {openGift(); opened=true;}
+    });
+  </script>
+</body>
+</html>
